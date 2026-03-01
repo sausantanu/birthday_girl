@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A New Journey Begins</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Great+Vibes&family=Spectral:italic,wght@500&family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #ffcf40;
+            --gold-glow: rgba(255, 207, 64, 0.6);
+            --gold-gradient: linear-gradient(to bottom, #fff7ad 0%, #ffa900 50%, #8a6d3b 100%);
+            --book-blue: #1a2a6c;
+            --leather-tex: url('https://www.transparenttextures.com/patterns/dark-leather.png');
+            --bg: #010103;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background: var(--bg);
+            height: 100vh; width: 100vw;
+            overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+            perspective: 3000px;
+        }
+
+        #canvas-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        #jugnuCanvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 80; }
+
+        .vignette {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, transparent 10%, rgba(0,0,0,0.8) 100%);
+            pointer-events: none; z-index: 50;
+        }
+
+        .stage {
+            position: relative;
+            width: 450px; height: 600px;
+            transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            z-index: 100;
+        }
+
+        .book-glow-container {
+            position: absolute;
+            width: 100%; height: 100%;
+            border-radius: 12px;
+            box-shadow: 0 0 60px 15px var(--gold-glow);
+            animation: pulseGlow 3s infinite alternate ease-in-out;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 40px 5px var(--gold-glow); opacity: 0.6; }
+            100% { box-shadow: 0 0 80px 25px var(--gold-glow); opacity: 1; }
+        }
+
+        .stage.is-open { transform: translateX(225px); }
+        .book { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; }
+        .page { position: absolute; width: 100%; height: 100%; top: 0; left: 0; transform-origin: left; transform-style: preserve-3d; transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1); cursor: pointer; }
+
+        .face {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden; border-radius: 2px 12px 12px 2px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 25px; box-sizing: border-box; text-align: center;
+            border: 1px solid rgba(255, 207, 64, 0.3);
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.4);
+        }
+
+        .cover-front { background: #0a0a0a; border-left: 12px solid #000; transition: background 2.5s ease; }
+        .active .cover-front { background-color: var(--book-blue); background-image: var(--leather-tex); border: 2px solid var(--gold); border-left: 12px solid #0a1645; }
+        .parchment { background: #f4e4bc; background-image: url('https://www.transparenttextures.com/patterns/parchment.png'); color: #3d2b1f; border: 1px solid #dcd0b9; }
+        .back-face { transform: rotateY(180deg); }
+
+        .intro-img {
+            width: 140px; height: 140px;
+            border-radius: 50%;
+            border: 4px solid var(--gold);
+            margin-bottom: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            object-fit: cover;
+            background: white;
+        }
+
+        .gita-title {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 2.6rem; font-weight: 900; line-height: 1.2;
+            background: var(--gold-gradient); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; opacity: 0; filter: blur(15px);
+            transition: all 2.5s ease;
+            filter: drop-shadow(0 0 15px rgba(255, 207, 64, 0.6));
+        }
+        .active .gita-title { opacity: 1; filter: blur(0); }
+
+        .cursive { font-family: 'Great Vibes', cursive; font-size: 2.5rem; color: #8b4513; margin: 0; }
+        .bengali-heading { font-family: 'Hind Siliguri', sans-serif; font-size: 1.6rem; font-weight: 700; color: #8b4513; margin-bottom: 8px; border-bottom: 2px solid rgba(139, 69, 19, 0.2); padding-bottom: 3px; }
+        .bengali-text { font-family: 'Hind Siliguri', sans-serif; font-size: 0.95rem; line-height: 1.4; color: #4a3728; font-weight: 600; }
+
+        .action-btn {
+            margin-top: 10px;
+            padding: 6px 15px;
+            background: var(--book-blue);
+            color: white;
+            border: 1.2px solid var(--gold);
+            border-radius: 20px;
+            font-family: 'Cinzel Decorative', cursive;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 0.7rem;
+            transition: 0.3s;
+            display: inline-block;
+        }
+        .action-btn:hover { background: var(--gold); color: black; transform: scale(1.05); }
+
+        .quote { font-family: 'Spectral', serif; font-style: italic; font-size: 1.1rem; line-height: 1.4; }
+        .flipped { transform: rotateY(-180deg); }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-bg"></canvas>
+    <div class="vignette"></div>
+    <canvas id="jugnuCanvas"></canvas>
+
+    <div class="stage" id="stage">
+        <div class="book-glow-container"></div>
+        <div class="book" id="bookElement">
+
+            <div class="face parchment" style="z-index: 1;">
+                <h2 class="cursive">❤️❤️❤️❤️❤️❤️</h2>
+                <p class="quote">"Our story continues in real life..."</p>
+                <div style="font-size: 3rem; margin-top: 20px;">❤️❤️❤️❤️❤️</div>
+            </div>
+
+            <div class="page" id="p6" style="z-index: 2;">
+                <div class="face parchment">
+                    <div class="bengali-heading">শুভ জন্মদিন! 🎂🎉</div>
+                    <div class="bengali-text">
+                        শুভ জন্মদিন, প্রিয় বান্ধবী আমার, <br>
+                        তুই আছিস বলেই রঙিন এই সংসার। 🌈<br>
+                        হাসির ঝিলিক তোর চোখের কোণে, <br>
+                        আনন্দ ছড়িয়ে যায় আমারও মনে। ✨<br>
+                        দুঃখের দিনে তুই শক্ত ভরসা, <br>
+                        ভাঙা মন জোড়া লাগানোরই চেষ্টা। ❤️🩹<br>
+                        তোর সাথে কাটানো প্রতিটা ক্ষণ, <br>
+                        আমার জীবনের সেরা আয়োজন। 🎁<br>
+                        আজকের দিনে রইলো ভালোবাসা ভরা শুভেচ্ছা, <br>
+                        পূরণ হোক তোর সব স্বপ্ন, সব আশা। 🎈<br>
+                        জীবন ভরে থাক সুখের আলোয়, <br>
+                        শুভ জন্মদিন, থাকিস সবসময় ভালোয় 💖
+                    </div>
+                </div>
+                <div class="face parchment back-face"><h2 class="cursive">Happy Birthday</h2><p class="quote">"To the most amazing person I know."</p></div>
+            </div>
+
+            <div class="page" id="p5" style="z-index: 3;">
+                <div class="face parchment">
+                    <div class="bengali-heading">এটা অটুট বন্ধুত্ব 🤝💞</div>
+                    <div class="bengali-text">
+                        তিনটি মন, এক সুরে গান, <br>
+                        হাসির ঢেউয়ে ভাসে প্রাণ। 🌊<br>
+                        রোদে-ছায়ায় পাশাপাশি, <br>
+                        ভরসাটা থাকে চিরকালই। <br>
+                        একজন যদি চুপটি করে, <br>
+                        দু’জন তখন কাছে ধরে। 🤗<br>
+                        রাগ এলে তা ক্ষণিক ঝড়, <br>
+                        ভালোবাসায় গড়ে ওঠে ঘর। 🏠<br>
+                        তিন বান্ধবী, তিনটি প্রাণ, <br>
+                        বন্ধুত্বটাই আসল টান। <br>
+                        সময় বদলাক শতবার, <br>
+                        অটুট থাকুক সম্পর্ক আমাদের 💖
+                    </div>
+                </div>
+                <div class="face parchment back-face"><h2 class="cursive">Forever Bond</h2><p class="quote">"Friends are the family we choose."</p></div>
+            </div>
+
+            <div class="page" id="p4" style="z-index: 4;">
+                <div class="face parchment">
+                    <div class="bengali-heading">বন্ধুত্বের নতুন রং 🎨</div>
+                    <div class="bengali-text">
+                        দুই মন ছিল পাশাপাশি, <br>
+                        গোপন কথা, হাসি-খুশি। <br>
+                        হঠাৎ এলো তৃতীয় এক প্রাণ, <br>
+                        ভালোবাসায় ভরল আকাশ-ভূমি-জ্ঞান। ☁️<br>
+                        রাগ, অভিমান, তবু ছাড়িনি হাত, <br>
+                        ঝড় এলেও থাকি পাশাপাশি রাত। 🌪️<br>
+                        আজ আমরা তিনজন, গল্প একটাই <br>
+                        বন্ধুত্ব মানেই “আমরা”, আলাদা কেউ নাই। 💛
+                    </div>
+                    <a href="https://sausantanu.github.io/controlxy/" target="_blank" class="action-btn">View a Magic ✨</a>
+                </div>
+                <div class="face parchment back-face"><h2 class="cursive">Always Us</h2><p class="quote">"Side by side or miles apart."</p></div>
+            </div>
+
+            <div class="page" id="p3" style="z-index: 5;">
+                <div class="face parchment">
+                    <div class="bengali-heading">প্রথম দেখা 🤝</div>
+                    <div class="bengali-text">
+                        প্রথম দিনের সেই সকালটা ছিল মেঘলা, <br>
+                        চেনা নয়, তবু মনে হলো কত আপন মেলা। <br>
+                        চোখে চোখে হালকা হাসি, লাজুক একটু ভয়, <br>
+                        অচেনা পথেই শুরু হলো বন্ধুত্বের পরিচয়। ✨<br>
+                        দুই বান্ধবীর সেই প্রথম দেখা দিন, <br>
+                        ছোট্ট মুহূর্তেই লিখে দিল চিরদিনের ঋণ। 💎
+                    </div>
+                    <a href="https://sausantanu.github.io/gitee/" target="_blank" class="action-btn">See Our Journey 🗺️</a>
+                </div>
+                <div class="face parchment back-face"><h2 class="cursive">True Bond</h2><p class="quote">"Friendship is cement."</p></div>
+            </div>
+
+            <div class="page" id="p2" style="z-index: 6;">
+                <div class="face parchment">
+                    <h2 class="cursive" style="font-size: 2.2rem; margin-bottom: 10px;">আমাদের গীতা 🌸</h2>
+                    <div class="bengali-text">
+                        হাসি তোমার মুক্তো ঝরা, <br>
+                        মনটি তোমার মায়া ভরা। ✨<br>
+                        জন্মদিনে এই গান গাই, <br>
+                        সব আনন্দ তোমার হোক ভাই! 🎈<br>
+                        চাঁদের মতো থাকো হাসিমুখে, <br>
+                        সারাজীবন থেকো অনেক সুখে। 💖
+                    </div>
+                </div>
+                <div class="face parchment back-face">
+                    <h2 class="cursive">My Universe</h2>
+                    <p class="quote">"You are my universe."</p>
+                </div>
+            </div>
+
+            <div class="page" id="p1" style="z-index: 7;">
+                <div class="face cover-front"><div class="gita-title">A New Journey Begins</div></div>
+                <div class="face parchment back-face">
+                    <img src="26.jpg" alt="Birthday Girl Cartoon" class="intro-img">
+                    <h2 class="cursive" style="font-size: 2.5rem;">Meet the Star</h2>
+                    <p class="quote">"A beautiful soul with a heart of gold. Gita, you are magic."</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+    const canvas = document.getElementById('canvas-bg');
+    const ctx = canvas.getContext('2d');
+    const jCanvas = document.getElementById('jugnuCanvas');
+    const jCtx = jCanvas.getContext('2d');
+    let mouse = { x: 0, y: 0 };
+    let stars = [];
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        jCanvas.width = window.innerWidth;
+        jCanvas.height = window.innerHeight;
+        initStars();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+    });
+
+    function initStars() {
+        stars = [];
+        for(let i=0; i<200; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 1.5,
+                opacity: Math.random(),
+                blinkSpeed: 0.01 + Math.random() * 0.02
+            });
+        }
+    }
+
+    let angle = 0;
+    function drawBackground() {
+        ctx.fillStyle = 'rgba(1, 1, 3, 0.15)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        stars.forEach(s => {
+            s.opacity += s.blinkSpeed;
+            if (s.opacity > 1 || s.opacity < 0.2) s.blinkSpeed *= -1;
+            ctx.fillStyle = `rgba(255, 255, 255, ${s.opacity})`;
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); ctx.fill();
+        });
+
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const sides = 8;
+        const dist = Math.hypot(mouse.x - centerX, mouse.y - centerY) / 3.5;
+
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(angle);
+
+        for (let i = 0; i < sides; i++) {
+            ctx.rotate((Math.PI * 2) / sides);
+            ctx.beginPath();
+            ctx.strokeStyle = `hsla(${(angle * 50) % 360}, 70%, 60%, 0.4)`;
+            ctx.lineWidth = 1.5;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = `hsla(${(angle * 50) % 360}, 70%, 60%, 0.5)`;
+            ctx.moveTo(dist, 0);
+            ctx.lineTo(180, dist);
+            ctx.lineTo(dist, 180);
+            ctx.closePath();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(dist, dist, dist/2.5, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        ctx.restore();
+        angle += 0.005;
+        requestAnimationFrame(drawBackground);
+    }
+
+    let particles = [];
+    class Jugnu {
+        constructor() {
+            this.x = window.innerWidth + 100;
+            this.y = Math.random() * window.innerHeight;
+            this.size = Math.random() * 3 + 2;
+            this.speedX = -Math.random() * 5 - 3;
+            this.speedY = (Math.random() - 0.5) * 4;
+            this.opacity = 1;
+        }
+        update() {
+            let dx = (window.innerWidth/2) - this.x;
+            let dy = (window.innerHeight/2) - this.y;
+            this.speedX += dx * 0.005; this.speedY += dy * 0.005;
+            this.x += this.speedX; this.y += this.speedY;
+            if (Math.abs(dx) < 30 && Math.abs(dy) < 30) this.opacity -= 0.05;
+        }
+        draw() {
+            jCtx.beginPath();
+            jCtx.fillStyle = `rgba(255, 207, 64, ${this.opacity})`;
+            jCtx.shadowBlur = 15; jCtx.shadowColor = "gold";
+            jCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            jCtx.fill();
+        }
+    }
+
+    function animateJugnu() {
+        jCtx.clearRect(0, 0, jCanvas.width, jCanvas.height);
+        particles.forEach((p, i) => {
+            p.update(); p.draw();
+            if (p.opacity <= 0) particles.splice(i, 1);
+        });
+        if (particles.length > 0) requestAnimationFrame(animateJugnu);
+    }
+
+    const pages = [
+        document.getElementById('p1'),
+        document.getElementById('p2'),
+        document.getElementById('p3'),
+        document.getElementById('p4'),
+        document.getElementById('p5'),
+        document.getElementById('p6')
+    ];
+
+    pages.forEach((page, index) => {
+        const initialZ = 12 - index;
+        page.style.zIndex = initialZ;
+        page.addEventListener('click', (e) => {
+            const rect = page.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            if (clickX > rect.width / 2 && !page.classList.contains('flipped')) {
+                page.classList.add('flipped');
+                setTimeout(() => { page.style.zIndex = index + 1; }, 600);
+                if (index === 0) document.getElementById('stage').classList.add('is-open');
+            } else if (clickX < rect.width / 2 && page.classList.contains('flipped')) {
+                page.classList.remove('flipped');
+                page.style.zIndex = initialZ;
+                if (index === 0) document.getElementById('stage').classList.remove('remove');
+                if (index === 0) document.getElementById('stage').classList.remove('is-open');
+            }
+        });
+    });
+
+    window.onload = () => {
+        drawBackground();
+        for(let i=0; i<100; i++) setTimeout(() => particles.push(new Jugnu()), i * 30);
+        animateJugnu();
+        setTimeout(() => document.getElementById('bookElement').classList.add('active'), 4000);
+    };
+</script>
+</body>
+</html>
